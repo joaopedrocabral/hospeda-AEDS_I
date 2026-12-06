@@ -150,10 +150,16 @@ void menuQuartos(Quarto **raiz, PilhaHistorico *historico) {
 void menuHistorico(PilhaHistorico *historico) {
     int opcao;
     do {
-        printf("\n=== HISTORICO (PILHA) ===\n1 - Listar operacoes\n2 - Buscar por ID\n0 - Voltar\n");
+        printf("\n=== HISTORICO (PILHA) ===\n1 - Listar operacoes\n2 - Buscar por ID\n3 - Remover por ID\n0 - Voltar\n");
         opcao = lerNumero("Opcao: ");
         if (opcao == 1) listarHistorico(historico);
         else if (opcao == 2) buscarHistorico(historico, lerNumero("ID do registro: "));
+        else if (opcao == 3) {
+            int id = lerNumero("ID do registro a remover: ");
+            if (removerHistoricoPorId(historico, id))
+                printf("Registro removido com sucesso!\n");
+            else printf("Registro nao encontrado.\n");
+        }
         else if (opcao != 0) printf("Opcao invalida.\n");
     } while (opcao != 0);
 }

@@ -76,6 +76,29 @@ int desempilharHistorico(PilhaHistorico *pilha) {
     return 1;
 }
 
+// Remove por ID usando uma pilha auxiliar, sem alterar a ordem restante.
+int removerHistoricoPorId(PilhaHistorico *pilha, int id) {
+    PilhaHistorico auxiliar;
+    iniciarHistorico(&auxiliar);
+
+    while (pilha->topo != NULL && pilha->topo->id != id) {
+        Registro *atual = pilha->topo;
+        pilha->topo = atual->proximo;
+        atual->proximo = auxiliar.topo;
+        auxiliar.topo = atual;
+    }
+
+    int removido = desempilharHistorico(pilha);
+
+    while (auxiliar.topo != NULL) {
+        Registro *atual = auxiliar.topo;
+        auxiliar.topo = atual->proximo;
+        atual->proximo = pilha->topo;
+        pilha->topo = atual;
+    }
+    return removido;
+}
+
 // Libera toda a memoria ao encerrar o programa.
 void liberarHistorico(PilhaHistorico *pilha) {
     while (desempilharHistorico(pilha)) { }
