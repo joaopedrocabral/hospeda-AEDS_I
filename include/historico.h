@@ -25,6 +25,7 @@ int registrarOperacao(PilhaHistorico *pilha, const char *modulo,
 void listarHistorico(const PilhaHistorico *pilha);
 void buscarHistorico(const PilhaHistorico *pilha, int id);
 int desempilharHistorico(PilhaHistorico *pilha); // Remocao interna, sem menu.
+int removerHistoricoPorId(PilhaHistorico *pilha, int id);
 void liberarHistorico(PilhaHistorico *pilha);
 
 #endif
