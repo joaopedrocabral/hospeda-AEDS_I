@@ -206,7 +206,7 @@ int buscarClienteId(Cliente *listaClientes, int qtdClientes, int idCliente) {
         return -1;
     }
 
-    for (int i = 0; i < qtdClientes; i++) { // O(n)
+    for (int i = 0; i < qtdClientes; i++) {
 
         if (listaClientes[i].id == idCliente) {
             return i;

@@ -682,6 +682,55 @@ void liberarQuartos(Quarto *raiz) {
     free(raiz);
 }
 
+void submenuAlgoritmosClientes() {
+    printf("Submenu Algoritmos Clientes");
+}
+void submenuAlgoritmosTestesIndividuais() {
+    printf("Submenu Algoritmos Testes Individuais");
+}
+void submenuAlgoritmosTestesCompletos() {
+    printf("Submenu Algoritmos Testes Completos");
+}
+
+void menuAlgoritmos(){
+    int opcao;
+
+    do {
+        printf("========== ALGORITMOS DE ORDENAÇÃO ==========\n");
+        printf("1 - Gerenciar clientes de teste\n");
+        printf("2 - Executar testes individuais\n");
+        printf("3 - Executar testes completos\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opção: ");
+
+        switch(opcao) {
+            case 1:
+                submenuAlgoritmosClientes();
+            break;
+
+            case 2:
+                submenuAlgoritmosTestesIndividuais();
+            break;
+
+            case 3:
+                submenuAlgoritmosTestesCompletos();
+            break;
+
+            case 0:
+                printf("Voltando ao menu inicial...\n");
+            break;
+
+            default:
+                printf("Opcao inválida. Tente novamente.\n");
+            break;
+
+        }
+    } while(opcao != 0);
+}
+
+
+
 int main(void) {
     int capacidadeClientes = 100;
     int qtdClientes = 0;
@@ -721,6 +770,7 @@ int main(void) {
         printf("2 - Gerenciar quartos\n");
         printf("3 - Gerenciar histórico\n");
         printf("4 - Gerenciar reservas\n");
+        printf("5 - Algoritimos de ordenação\n");
         printf("0 - Encerrar programa\n");
 
         opcao = lerNumero("\nEscolha uma opção: ");
@@ -746,10 +796,15 @@ int main(void) {
                 menuReservas(&reservas, clientes, qtdClientes, quartos, &proximoIdReserva, &historico);
                 break;
 
+            case 5:
+                limparTela();
+                menuAlgoritmos();
+                break;
+
             case 0:
                 limparTela();
                 printf("Programa encerrado. Obrigado por utilizar o Hospeda!\n");
-                break;
+                break;  
 
             default:
                 limparTela();
