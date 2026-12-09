@@ -16,18 +16,18 @@ typedef struct{
     Espera *fim;
 }FilaEspera;
 
-void iniciarFila(FilaEspera *fila); //inicia a fila
+void iniciarFila(FilaEspera *fila);
 
-Espera *criarSolicitacao(int IdSolicitacao,int IdCliente, int NumeroQuarto, char DataEntrada[], char DataSaida[]); // cria uma nova solicitação
+Espera *criarSolicitacao(int IdSolicitacao,int IdCliente, int NumeroQuarto, char DataEntrada[], char DataSaida[]);
 
-void enfilerar(FilaEspera *fila, Espera *nova); //Adiciona no final da fila
+void enfilerar(FilaEspera *fila, Espera *nova);
 
-Espera *desenfilerar(FilaEspera *fila); //Remove o primeiro da fila
+Espera *desenfilerar(FilaEspera *fila);
 
-Espera *buscarSolicitacao(FilaEspera *fila,int IdSolicitacao); //Busca a solicitação pelo ID
+Espera *buscarSolicitacao(FilaEspera *fila,int IdSolicitacao);
 
-void listarFila(FilaEspera *fila); //lista toda a fila
+void listarFila(FilaEspera *fila);
 
-void imprimirSolicitacao(Espera *Solicitacao); //exibe uma solicitação
+void imprimirSolicitacao(Espera *Solicitacao);
 
 #endif

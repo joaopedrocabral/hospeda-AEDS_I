@@ -98,5 +98,4 @@ void listarFila(FilaEspera *fila){
         printf("====================");
         atual= atual->prox;
     }
-    
 }

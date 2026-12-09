@@ -1,38 +1,26 @@
 #ifndef CLIENTE_H
 #define CLIENTE_H
-typedef struct
-{
+
+typedef struct {
     int id;
     char nome[100];
     char cpf[20];
     char telefone[20];
 } Cliente;
 
-typedef struct NoCliente
-{
-    Cliente dados;
-    struct NoCliente *proximo;
-} NoCliente;
+int inserirCliente(Cliente *clientes, int *qtdClientes, int idCliente, char nome[], char cpf[], char telefone[]);
 
-typedef struct
-{
-    NoCliente *primeiro;
-    NoCliente *ultimo;
-} ListaClientes;
+int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int quantidadeDesejada);
 
-int inicializarListaClientes(ListaClientes *listaClientes);
+int removerCliente(Cliente *clientes, int *qtdClientes, int idCliente);
 
-int inserirCliente(ListaClientes *listaClientes, int *qtdClientes, int idCliente, char nome[], char cpf[], char telefone[]);
+int buscarClienteId(Cliente *clientes, int qtdClientes, int idCliente);
 
-int removerCliente(ListaClientes *listaClientes, int *qtdClientes, int idCliente);
+int buscarClienteCpf(Cliente *clientes, int qtdClientes, char cpf[]);
 
-NoCliente *buscarClienteId(ListaClientes *listaClientes, int idCliente);
+int buscarClienteNome(Cliente *clientes, int qtdClientes, char nome[]);
 
-NoCliente *buscarClienteCpf(ListaClientes *listaClientes, char cpf[]);
-
-NoCliente *buscarClienteNome(ListaClientes *listaClientes, char nome[]);
-
-void listarClientes(ListaClientes *listaClientes);
+void listarClientes(Cliente *clientes, int qtdClientes);
 
 int validarNome(char nome[]);
 void formatarNome(char nome[], char *nomeFormatado);
@@ -44,5 +32,5 @@ int validarTelefone(char telefone[]);
 void formatarTelefone(char telefone[], char *telefoneFormatado);
 
 void imprimirDadosCliente(Cliente *cliente);
-#endif
 
+#endif
