@@ -16,6 +16,8 @@ typedef struct Quarto {
     struct Quarto *dir;
 } Quarto;
 
+void listarQuartosDisponiveis(Quarto *raiz);
+
 Quarto *criarQuarto(int Numero, TipoQuarto Tipo, int Capacidade, float Diaria, StatusQuarto Status);
 
 Quarto *inserirQuartos(Quarto *raiz, Quarto *novo);

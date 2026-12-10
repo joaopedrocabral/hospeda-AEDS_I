@@ -1,3 +1,12 @@
+#ifndef MENUS_H
+#define MENUS_H
+
+#include "Auxiliares/Espera.h"
+#include "Auxiliares/historico.h"
+#include "Entidades/cliente.h"
+#include "Entidades/quarto.h"
+#include "Entidades/reserva.h"
+
 void submenuBuscarClientes(Cliente *clientes, int qtdClientes);
 
 void menuClientes(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente, PilhaHistorico *historico);
@@ -17,3 +26,5 @@ void submenuAlgoritmosTestesIndividuais(Cliente *clientes, int qtdClientes);
 void submenuAlgoritmosTestesCompletos(Cliente *clientes, int qtdClientes);
 
 void menuAlgoritmos(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente);
+
+#endif

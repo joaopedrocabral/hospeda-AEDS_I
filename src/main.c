@@ -1,57 +1,20 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <limits.h>
 #include <stdint.h>
 #include <time.h>
-#include "../include/cliente.h"
-#include "../include/quarto.h"
-#include "../include/historico.h"
-#include "../include/reserva.h"
-#include "../include/Espera.h"
-#include "../include/menus.h"
-#include "../include/Auxiliares/funcoesAuxiliares.h"
+#include "Entidades/quarto.h"
+#include "Entidades/reserva.h"
+#include "Auxiliares/Espera.h"
+#include "Auxiliares/historico.h"
+#include "Auxiliares/menus.h"
+#include "Auxiliares/funcoesAuxiliares.h"
 
 void salvarHistorico(PilhaHistorico *historico, const char *modulo, const char *operacao, const char *descricao) {
 
     if (!registrarOperacao(historico, modulo, operacao, descricao)) {
         printf("Aviso: nao foi possivel salvar o historico.\n");
     }
-}
-
-int disponibilidadeClientes(Cliente **clientes, int qtdClientes, int *capacidadeClientes) {
-
-    if (clientes == NULL || capacidadeClientes == NULL || qtdClientes < 0 || *capacidadeClientes < 0 || (*clientes == NULL && *capacidadeClientes > 0)) {
-        return 0;
-    }
-
-    if (qtdClientes >= *capacidadeClientes) {
-
-        if (*capacidadeClientes > INT_MAX / 2) {
-            return 0;
-        }
-
-        int capacidadeTemp = (*capacidadeClientes == 0) ? 1 : *capacidadeClientes * 2;
-
-        if ((size_t)capacidadeTemp > SIZE_MAX / sizeof(Cliente)) {
-            return 0;
-        }
-
-        Cliente *listaTemp = realloc(*clientes, capacidadeTemp * sizeof(Cliente));
-
-        if (listaTemp == NULL) {
-            printf("Houve um erro ao alocar memória para Clientes.\n");
-            return 0;
-        }
-
-        *capacidadeClientes = capacidadeTemp;
-
-        *clientes = listaTemp;
-
-        return 1;
-    }
-
-    return 1;
 }
 
 void listarQuartosDisponiveis(Quarto *raiz) {
@@ -101,17 +64,19 @@ void liberarQuartos(Quarto *raiz) {
 }
 
 
-
 int main(void) {
+
+    srand(time(NULL));
+
     int capacidadeClientes = 100;
     int qtdClientes = 0;
-    int proximoIdCliente = 100;
+    int proximoIdCliente = 1;
 
     Cliente *clientes = malloc(capacidadeClientes * sizeof(Cliente));
 
     if (clientes == NULL) {
         printf("Ocorreu um erro ao alocar memória para Clientes.\n");
-        return 0;
+        return 1;
     }
 
     Quarto *quartos = NULL;
@@ -133,8 +98,7 @@ int main(void) {
 
     iniciarFila(&fila);
 
-    srand(time(NULL));
-
+    
     do {
         printf("\n========================================\n");
         printf("       HOSPEDA - SISTEMA DE HOTEL\n");
@@ -147,6 +111,10 @@ int main(void) {
         printf("0 - Encerrar programa\n");
 
         opcao = lerNumero("\nEscolha uma opção: ");
+
+        if (entradaFinalizada()) {
+            break;
+        }
 
         switch (opcao) {
             case 1:
@@ -184,7 +152,7 @@ int main(void) {
                 printf("Opcao invalida. Tente novamente.\n");
                 break;
         }
-    } while (opcao != 0);
+    } while (opcao != 0 && !entradaFinalizada());
 
     liberarHistorico(&historico);
     liberarReservas(&reservas);

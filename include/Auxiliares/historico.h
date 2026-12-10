@@ -20,6 +20,8 @@ typedef struct {
 
 void iniciarHistorico(PilhaHistorico *pilha);
 
+void salvarHistorico(PilhaHistorico *historico, const char *modulo, const char *operacao, const char *descricao);
+
 int registrarOperacao(PilhaHistorico *pilha, const char *modulo, const char *operacao, const char *descricao);
 
 void listarHistorico(const PilhaHistorico *pilha);

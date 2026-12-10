@@ -8,6 +8,8 @@ typedef struct {
     char telefone[20];
 } Cliente;
 
+int disponibilidadeClientes(Cliente **clientes, int qtdClientes, int *capacidadeClientes);
+
 int inserirCliente(Cliente *clientes, int *qtdClientes, int idCliente, char nome[], char cpf[], char telefone[]);
 
 int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente, int quantidadeDesejada);
@@ -33,5 +35,7 @@ int validarTelefone(char telefone[]);
 void formatarTelefone(char telefone[], char *telefoneFormatado);
 
 void imprimirDadosCliente(Cliente *cliente);
+
+int excluirTodosClientes(int *qtdClientes);
 
 #endif

@@ -1,7 +1,8 @@
 CC = clang
-CFLAGS = -Wall -Wextra -Iinclude
+CFLAGS = -std=c11 -Wall -Wextra -Iinclude
 TARGET = hospeda
-SOURCES = src/main.c src/cliente.c src/quarto.c src/historico.c src/reserva.c src/Espera.c
+SOURCES = src/main.c $(wildcard src/Algoritmos/*.c src/Auxiliares/*.c src/Entidades/*.c)
+HEADERS = $(wildcard include/Algoritmos/*.h include/Auxiliares/*.h include/Entidades/*.h)
 
 ifeq ($(OS),Windows_NT)
     EXE = .exe
@@ -15,7 +16,7 @@ endif
 
 all: $(TARGET)$(EXE)
 
-$(TARGET)$(EXE): $(SOURCES)
+$(TARGET)$(EXE): $(SOURCES) $(HEADERS)
 	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)$(EXE)
 
 run: $(TARGET)$(EXE)

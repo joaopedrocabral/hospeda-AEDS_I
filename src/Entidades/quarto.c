@@ -1,8 +1,6 @@
 #include <stdlib.h>
-#include <string.h>
 #include <stdio.h>
-#include <ctype.h>
-#include "../include/quarto.h"
+#include "Entidades/quarto.h"
 
 const char *tipoToString(TipoQuarto tipo) {
     switch (tipo) {

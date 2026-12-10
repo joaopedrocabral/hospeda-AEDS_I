@@ -4,7 +4,43 @@
 #include <ctype.h>
 #include <limits.h>
 #include <stdint.h>
-#include "../include/cliente.h"
+#include "../include/Entidades/cliente.h"
+
+int disponibilidadeClientes(Cliente **clientes, int qtdClientes, int *capacidadeClientes) {
+
+    if (clientes == NULL || capacidadeClientes == NULL || qtdClientes < 0 || *capacidadeClientes < 0 ||
+        qtdClientes > *capacidadeClientes || (*clientes == NULL && *capacidadeClientes > 0)) {
+        return 0;
+    }
+
+    if (qtdClientes >= *capacidadeClientes) {
+
+        if (*capacidadeClientes > INT_MAX / 2) {
+            return 0;
+        }
+
+        int capacidadeTemp = (*capacidadeClientes == 0) ? 1 : *capacidadeClientes * 2;
+
+        if ((size_t)capacidadeTemp > SIZE_MAX / sizeof(Cliente)) {
+            return 0;
+        }
+
+        Cliente *listaTemp = realloc(*clientes, capacidadeTemp * sizeof(Cliente));
+
+        if (listaTemp == NULL) {
+            printf("Houve um erro ao alocar memória para Clientes.\n");
+            return 0;
+        }
+
+        *capacidadeClientes = capacidadeTemp;
+
+        *clientes = listaTemp;
+
+        return 1;
+    }
+
+    return 1;
+}
 
 int validarNome(char nome[]) {
     int contemLetras = 0;
@@ -336,11 +372,21 @@ int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClie
 
         strcpy(novoCliente.telefone, "00000000000");
 
-        (*clientes)[*qtdClientes + i] = novoCliente;
+        (*clientes)[*qtdClientes] = novoCliente;
 
         (*qtdClientes)++;
         (*proximoIdCliente)++;
     }
+
+    return 1;
+}
+
+int excluirTodosClientes(int *qtdClientes) {
+    if (qtdClientes == NULL || *qtdClientes <= 0) {
+        return 0;
+    }
+
+    *qtdClientes = 0;
 
     return 1;
 }

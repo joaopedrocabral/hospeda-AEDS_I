@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "../include/historico.h"
+#include "Auxiliares/historico.h"
 
 void iniciarHistorico(PilhaHistorico *pilha) {
     pilha->topo = NULL;

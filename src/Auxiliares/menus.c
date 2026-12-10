@@ -3,9 +3,81 @@
 #include <string.h>
 #include <limits.h>
 #include <stdint.h>
-#include "../include/menus.h"
-#include "../include/funcoesAuxiliares.h"
-#include "../include/cliente.h"
+#include <time.h>
+#include "../include/Auxiliares/menus.h"
+#include "../include/Auxiliares/funcoesAuxiliares.h"
+#include "../include/Entidades/cliente.h"
+#include "../include/Algoritmos/ordenacao.h"
+
+typedef void (*AlgoritmoOrdenacao)(
+    Cliente *,
+    int,
+    EstatisticasOrdenacao *
+);
+
+static void executarTesteOrdenacao (Cliente *clientes, int qtdClientes, const char *nomeAlgoritmo, AlgoritmoOrdenacao algoritmo) {
+    if (clientes == NULL || qtdClientes <= 0) {
+        printf("Não existem clientes para realizar o teste.\n");
+        return;
+    }
+
+    Cliente *copiaClientes = malloc(qtdClientes * sizeof(Cliente));
+
+    if (copiaClientes == NULL) {
+        printf("Erro ao alocar memória para realizar o teste.\n");
+        return;
+    }
+
+    memcpy(copiaClientes, clientes, qtdClientes * sizeof(Cliente));
+
+    EstatisticasOrdenacao estatisticas = {0, 0};
+
+    clock_t inicio = clock();
+
+    algoritmo(copiaClientes, qtdClientes, &estatisticas);
+
+    clock_t fim = clock();
+
+    double tempoExecucao = (double)(fim - inicio) / CLOCKS_PER_SEC;
+
+    printf("\n========== RESULTADO DO %s ==========\n", nomeAlgoritmo);
+
+    printf("Quantidade de clientes: %d\n", qtdClientes);
+    printf("Comparações: %llu\n", estatisticas.comparacoes);
+    printf("Trocas: %llu\n", estatisticas.trocas);
+    printf("Tempo de execução: %.6f segundos\n", tempoExecucao);
+
+    int opcaoExibir;
+
+    do {
+        printf("\nDeseja exibir a lista ordenada?\n");
+        printf("1 - Sim\n");
+        printf("2 - Não\n");
+        printf("Opção: ");
+        scanf("%d", &opcaoExibir);
+
+        if (opcaoExibir != 1 && opcaoExibir != 2) {
+            printf("Opção inválida! Tente novamente.\n");
+        }
+
+    } while (opcaoExibir != 1 && opcaoExibir != 2);
+
+    if (opcaoExibir == 1) {
+        int quantidadeExibir;
+
+        printf("\nDigite a quantidade de clientes que deseja exibir (0 para todos): ");
+        scanf("%d", &quantidadeExibir);
+
+        if (quantidadeExibir < 0) {
+            printf("Quantidade inválida!\n");
+
+        } else {
+            listarClientesQuantidade(copiaClientes, qtdClientes, quantidadeExibir);
+        }
+    }
+
+    free(copiaClientes);
+}
 
 void submenuBuscarClientes(Cliente *clientes, int qtdClientes) {
     int opcao;
@@ -120,7 +192,7 @@ void menuClientes(Cliente **clientes, int *qtdClientes, int *capacidadeClientes,
 
                 lerTexto("\nCPF (somente números): ", cpf, sizeof(cpf));
 
-                lerTexto("Telefone (somente números): ", telefone, sizeof(telefone));
+                lerTexto("\nTelefone (somente números): ", telefone, sizeof(telefone));
 
                 limparTela();
 
@@ -575,7 +647,7 @@ void submenuAlgoritmosClientes(Cliente **clientes, int *qtdClientes, int *capaci
             break;    
             }
 
-            case 2:
+            case 2: {
                 limparTela();
 
                 if (*qtdClientes == 0) {
@@ -595,36 +667,38 @@ void submenuAlgoritmosClientes(Cliente **clientes, int *qtdClientes, int *capaci
                 listarClientesQuantidade(*clientes, *qtdClientes, qtdListagem);
 
             break;
+            }
             
             case 3:
-                void embaralharClientes(Cliente *clientes, int qtdClientes) {
-                    if (clientes == NULL || qtdClientes <= 1) {
-                        return;
-                    }
+                limparTela();
 
-                    for (int i = qtdClientes - 1; i > 0; i--) {
-                        int indiceAleatorio = rand() % (i + 1);
-
-                        Cliente auxiliar = clientes[i];
-                        clientes[i] = clientes[indiceAleatorio];
-                        clientes[indiceAleatorio] = auxiliar;
-                    }
+                if (*qtdClientes <= 1) {
+                    printf("Quantidade insuficiente de clientes para embaralhar.\n");
+                    break;
                 }
+
+                embaralharClientes(*clientes, *qtdClientes);
+
+                printf("Clientes embaralhados com sucesso!\n");
             break;
 
-            case 4:
+            case 4: {
                 int opcaoExclusao;
 
                 do {
-                    printf("Você confirma a exclusão? Essa é uma opração irreevesível!\n");
-                    printf("1 - Sim\n");
+                    limparTela();
+
+                    printf("Você confirma a exclusão? Essa é uma operação irreversível!\n");
+                    printf("\n1 - Sim\n");
                     printf("2 - Não\n");
                     
                     opcaoExclusao = lerNumero("Opção: ");
 
                     switch (opcaoExclusao) {
                         case 1:
-                            //Função para excluir todos clientes
+                            if (excluirTodosClientes(qtdClientes)) {
+                                printf("Todos os clientes foram excluídos com sucesso!\n");
+                            }
                         break;
 
                         case 2:
@@ -637,9 +711,10 @@ void submenuAlgoritmosClientes(Cliente **clientes, int *qtdClientes, int *capaci
 
                     }
 
-                } while (opcaoExclusao != 2);
+                } while (opcaoExclusao != 1 && opcaoExclusao != 2);
 
             break;
+            }
 
             case 0:
                 printf("Voltando ao menu anterior...\n");
@@ -669,50 +744,120 @@ void submenuAlgoritmosTestesIndividuais(Cliente *clientes, int qtdClientes) {
         opcao = lerNumero("\nOpção: ");
 
         switch (opcao) {
+
             case 1:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "BUBBLE SORT", bubbleSort);
+                break;
 
             case 2:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "INSERTION SORT", insertionSort);
+                break;
 
             case 3:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "SELECTION SORT", selectionSort);
+                break;
 
             case 4:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "MERGE SORT", mergeSort);
+                break;
 
             case 5:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "QUICK SORT", quickSort);
+                break;
 
             case 6:
-                limparTela();
-                //Executar algoritimo
-            break;
+                executarTesteOrdenacao(clientes, qtdClientes, "HEAP SORT", heapSort);
+                break;
 
             case 0:
                 limparTela();
                 printf("Voltando ao menu inicial...\n");
-            break;
+                break;
 
             default:
-                printf("Opcao inválida. Tente novamente.\n");
-            break;
+                printf("Opção inválida. Tente novamente.\n");
+                break;
         }
+
     } while (opcao != 0);
 }
 
+static void executarTesteCompleto(Cliente *clientes, int qtdClientes, AlgoritmoOrdenacao algoritmo, const char *nome) {
+
+    Cliente *copiaClientes = malloc(qtdClientes * sizeof(Cliente));
+
+    if (copiaClientes == NULL) {
+        printf("Erro ao alocar memória.\n");
+        return;
+    }
+
+    memcpy(copiaClientes, clientes, qtdClientes * sizeof(Cliente));
+
+    EstatisticasOrdenacao estatisticas = {0, 0};
+
+    clock_t inicio = clock();
+
+    algoritmo(copiaClientes, qtdClientes, &estatisticas);
+
+    clock_t fim = clock();
+
+    double tempoExecucao = (double)(fim - inicio) / CLOCKS_PER_SEC;
+
+    printf("\n%s\n", nome);
+    printf("Comparações: %llu\n", estatisticas.comparacoes);
+    printf("Trocas: %llu\n", estatisticas.trocas);
+    printf("Tempo de execução: %.6f segundos\n", tempoExecucao);
+
+    free(copiaClientes);
+}
+
 void submenuAlgoritmosTestesCompletos(Cliente *clientes, int qtdClientes) {
-    printf("Submenu Algoritmos Testes Completos");
+
+    if (clientes == NULL || qtdClientes <= 0) {
+        printf("Não existem clientes para realizar os testes.\n");
+        return;
+    }
+
+    int confirmacao = lerNumero(
+        "\nDeseja executar os testes com todos os algoritmos?\n"
+        "1 - Sim\n"
+        "2 - Não\n"
+        "Opção: "
+    );
+
+    if (confirmacao != 1) {
+        return;
+    }
+
+    Cliente *vetorEmbaralhado = malloc(qtdClientes * sizeof(Cliente));
+
+    if (vetorEmbaralhado == NULL) {
+        printf("Erro ao alocar memória para realizar os testes.\n");
+        return;
+    }
+
+    memcpy(vetorEmbaralhado, clientes, qtdClientes * sizeof(Cliente));
+
+    embaralharClientes(vetorEmbaralhado, qtdClientes);
+
+    printf("\n========== TESTES COMPLETOS ==========\n");
+    printf("Quantidade de clientes: %d\n", qtdClientes);
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, bubbleSort, "BUBBLE SORT");
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, insertionSort, "INSERTION SORT");
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, selectionSort, "SELECTION SORT");
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, mergeSort, "MERGE SORT");
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, quickSort, "QUICK SORT");
+
+    executarTesteCompleto(vetorEmbaralhado, qtdClientes, heapSort, "HEAP SORT");
+
+    free(vetorEmbaralhado);
+
+    printf("\nTestes finalizados.\n\n");
 }
 
 void menuAlgoritmos(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente){
@@ -735,12 +880,12 @@ void menuAlgoritmos(Cliente **clientes, int *qtdClientes, int *capacidadeCliente
 
             case 2:
                 limparTela();
-                submenuAlgoritmosTestesIndividuais();
+                submenuAlgoritmosTestesIndividuais(*clientes, *qtdClientes);
             break;
 
             case 3:
                 limparTela();
-                submenuAlgoritmosTestesCompletos();
+                submenuAlgoritmosTestesCompletos(*clientes, *qtdClientes);
             break;
 
             case 0:

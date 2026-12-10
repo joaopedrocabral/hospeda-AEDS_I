@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "../include/cliente.h"
-#include "../include/reserva.h"
-#include "../include/quarto.h"
+#include "Entidades/cliente.h"
+#include "Entidades/reserva.h"
+#include "Entidades/quarto.h"
 
 int converterData(char data[], time_t *dataConvertida) {
     int dia, mes, ano;
@@ -229,8 +229,10 @@ int verificarDisponibilidadeQuarto(ListaReservas *listaReservas, int numeroQuart
 
             time_t inicioExistente, fimExistente;
 
-            converterData(reserva->dataCheckIn, &inicioExistente);
-            converterData(reserva->dataCheckOutPrevista, &fimExistente);
+            if (converterData(reserva->dataCheckIn, &inicioExistente) == 0 ||
+                converterData(reserva->dataCheckOutPrevista, &fimExistente) == 0) {
+                return 0;
+            }
 
             if (difftime(inicioSolicitado, fimExistente) < 0 &&
                 difftime(inicioExistente, fimSolicitado) < 0) {

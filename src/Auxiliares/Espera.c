@@ -1,7 +1,6 @@
 #include <stdlib.h>
-#include <string.h>
 #include <stdio.h>
-#include "../include/Espera.h"
+#include "Auxiliares/Espera.h"
 
 void iniciarFila(FilaEspera *fila){
     fila->inicio = NULL;
