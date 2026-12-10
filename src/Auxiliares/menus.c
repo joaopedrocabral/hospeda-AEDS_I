@@ -1,0 +1,757 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <limits.h>
+#include <stdint.h>
+#include "../include/menus.h"
+#include "../include/funcoesAuxiliares.h"
+#include "../include/cliente.h"
+
+void submenuBuscarClientes(Cliente *clientes, int qtdClientes) {
+    int opcao;
+
+    do {
+        printf("\n===== BUSCAR CLIENTE =====\n");
+        printf("1 - Buscar por ID\n");
+        printf("2 - Buscar por Nome\n");
+        printf("3 - Buscar por CPF\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("\nEscolha uma opção: ");
+
+        switch (opcao) {
+            case 1: {
+                int idCliente = lerNumero("\nDigite o ID do cliente: ");
+
+                int indiceCliente = buscarClienteId(clientes, qtdClientes, idCliente);
+
+                limparTela();
+
+                if (indiceCliente == -1) {
+                    printf("Cliente não encontrado.\n");
+                    break;
+                }
+
+                printf("\nCliente localizado:\n\n");
+                imprimirDadosCliente(&clientes[indiceCliente]);
+
+                break;
+            }
+
+            case 2: {
+                char nome[100];
+
+                lerTexto("\nNome completo: ", nome, sizeof(nome));
+
+                int indiceCliente = buscarClienteNome(clientes, qtdClientes, nome);
+
+                limparTela();
+
+                if (indiceCliente == -1) {
+                    printf("Cliente não encontrado!\n");
+                    break;
+                }
+
+                printf("\nCliente localizado:\n\n");
+                imprimirDadosCliente(&clientes[indiceCliente]);
+
+                break;
+            }
+
+            case 3: {
+                char cpf[20];
+
+                lerTexto("\nCPF (somente números): ", cpf, sizeof(cpf));
+
+                int indiceCliente = buscarClienteCpf(clientes, qtdClientes, cpf);
+
+                limparTela();
+
+                if (indiceCliente == -1) {
+                    printf("Cliente não encontrado!\n");
+                    break;
+                }
+
+                printf("\nCliente localizado:\n\n");
+                imprimirDadosCliente(&clientes[indiceCliente]);
+
+                break;
+            }
+
+            case 0: {
+                limparTela();
+                break;
+            }
+
+            default: {
+                limparTela();
+                printf("Opcao invalida. Tente novamente.\n");
+            }
+        }
+
+    } while (opcao != 0);
+}
+
+void menuClientes(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente, PilhaHistorico *historico) {
+    int opcao;
+    char nome[100];
+    char cpf[20];
+    char telefone[20];
+
+    do {
+        printf("\n========== MENU DE CLIENTES ==========\n");
+        printf("1 - Cadastrar cliente\n");
+        printf("2 - Buscar cliente\n");
+        printf("3 - Listar clientes\n");
+        printf("4 - Remover cliente\n");
+        printf("0 - Voltar ao menu principal\n");
+
+        opcao = lerNumero("\nEscolha uma opcao: ");
+
+        switch (opcao) {
+            case 1: {
+
+                if (!disponibilidadeClientes(clientes, *qtdClientes, capacidadeClientes)) {
+                    printf("Não é possível cadastrar novos clientes.\n");
+                    break;
+                }
+
+                lerTexto("\nNome completo: ", nome, sizeof(nome));
+
+                lerTexto("\nCPF (somente números): ", cpf, sizeof(cpf));
+
+                lerTexto("Telefone (somente números): ", telefone, sizeof(telefone));
+
+                limparTela();
+
+                if (inserirCliente(*clientes, qtdClientes, *proximoIdCliente, nome, cpf, telefone)) {
+                    char descricao[150];
+
+                    snprintf(descricao, sizeof(descricao), "Cliente %d cadastrado: %s", *proximoIdCliente, (*clientes)[*qtdClientes - 1].nome);
+
+                    salvarHistorico(historico, "Clientes", "Cadastro", descricao);
+
+                    printf("\nCliente cadastrado com sucesso.\n");
+
+                    (*proximoIdCliente)++;
+
+                } else {
+                    printf("\nNão foi possivel cadastrar o cliente.\n");
+                    break;
+                }
+
+                break;
+            }
+
+            case 2: {
+                limparTela();
+
+                if (*qtdClientes == 0) {
+                    printf("Nenhum cliente cadastrado.\n");
+
+                } else {
+                    submenuBuscarClientes(*clientes, *qtdClientes);
+                }
+                break;
+            }
+
+            case 3: {
+                limparTela();
+
+                if (*qtdClientes == 0) {
+                    printf("Nenhum cliente cadastrado.\n");
+
+                } else {
+                    printf("Clientes Cadastrados: %d \n\n", *qtdClientes);
+                    listarClientes(*clientes, *qtdClientes);
+                }
+                break;
+            }
+
+            case 4: {
+                if (*qtdClientes == 0) {
+                    limparTela();
+                    printf("Nenhum cliente cadastrado.\n");
+                    break;
+                }
+
+                int idCliente = lerNumero("ID do cliente que deseja remover: ");
+
+                int indiceCliente = buscarClienteId(*clientes, *qtdClientes, idCliente);
+
+                limparTela();
+
+                if (indiceCliente == -1) {
+                    printf("Cliente não encontrado.\n");
+                    break;
+                }
+
+                printf("\nDeseja realmente remover o cliente %d - %s?\n", idCliente, (*clientes)[indiceCliente].nome);
+
+                int opcao;
+
+                do {
+                    printf("\n1 - Confirmar\n");
+                    printf("2 - Cancelar\n");
+
+                    opcao = lerNumero("\nEscolha uma opção: ");
+
+                    limparTela();
+
+                    switch (opcao){
+                        case 1: {
+                            char descricao[150];
+
+                            snprintf(descricao, sizeof(descricao), "Cliente %d removido: %s", idCliente, (*clientes)[indiceCliente].nome);
+
+                            if (removerCliente(*clientes, qtdClientes, idCliente)) {
+                                salvarHistorico(historico, "Clientes", "Remocao", descricao);
+                                printf("Cliente removido com sucesso.\n");
+                            }
+                            break;
+                        }
+
+                        case 2:
+                            printf("Operação cancelada. Retornando ao menu clientes.\n");
+                            break;
+
+                        default:
+                            printf("Opção inválida. Tente novamente.\n");
+                            break;
+                    }
+                } while (opcao != 1 && opcao != 2);
+
+                break;
+            }
+
+            case 0:
+                limparTela();
+                printf("Voltando ao menu principal...\n");
+                break;
+
+            default:
+                limparTela();
+                printf("Opcao inválida. Tente novamente.\n");
+                break;
+        }
+
+    } while (opcao != 0);
+}
+
+void menuQuartos(Quarto **raiz, PilhaHistorico *historico) {
+    int opcao;
+
+    do {
+        printf("\n=== QUARTOS ===\n");
+        printf("1 - Cadastrar\n");
+        printf("2 - Buscar\n");
+        printf("3 - Listar\n");
+        printf("4 - Remover\n");
+        printf("5 - Listar disponiveis\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opcao: ");
+
+        if (opcao == 1) {
+            int numero = lerNumero("Numero do quarto: ");
+
+            if (numero <= 0 || buscarQuartoNumero(*raiz, numero) != NULL) {
+                printf("Numero invalido ou quarto ja cadastrado.\n");
+                continue;
+            }
+
+            int tipo = lerNumero("Tipo: 1=Standard, 2=Deluxe, 3=Premium: ");
+            int capacidade = lerNumero("Capacidade: ");
+            char linha[80];
+            float diaria;
+
+            lerTexto("Valor da diaria (ex: 150.00): ", linha, sizeof(linha));
+
+            if (tipo < 1 || tipo > 3 || capacidade <= 0 || sscanf(linha, "%f", &diaria) != 1 || diaria <= 0) {
+                printf("Dados invalidos.\n");
+                continue;
+            }
+
+            Quarto *novo = criarQuarto(numero, (TipoQuarto)(tipo - 1), capacidade, diaria, DISPONIVEL);
+
+            if (novo == NULL) {
+                printf("Erro de memoria.\n");
+                continue;
+            }
+
+            *raiz = inserirQuartos(*raiz, novo);
+
+            if (buscarQuartoNumero(*raiz, numero) != NULL) {
+                char descricao[150];
+
+                snprintf(descricao, sizeof(descricao), "Quarto %d cadastrado", numero);
+
+                salvarHistorico(historico, "Quartos", "Cadastro", descricao);
+
+                printf("Quarto cadastrado.\n");
+            }
+
+        } else if (opcao == 2) {
+            int numero = lerNumero("Numero: ");
+            Quarto *quarto = buscarQuartoNumero(*raiz, numero);
+
+            if (quarto != NULL) {
+                imprimirDadosQuarto(quarto);
+
+            } else {
+                printf("Quarto nao encontrado.\n");
+            }
+
+        } else if (opcao == 3) {
+            if (*raiz == NULL) {
+                printf("Nenhum quarto cadastrado.\n");
+
+            } else {
+                listarQuartos(*raiz);
+            }
+
+        } else if (opcao == 4) {
+            int numero = lerNumero("Numero do quarto: ");
+            Quarto *quarto = buscarQuartoNumero(*raiz, numero);
+
+            if (quarto == NULL) {
+                printf("Quarto nao encontrado.\n");
+                continue;
+            }
+
+            if (quarto->Status != DISPONIVEL) {
+                printf("Somente quartos disponiveis podem ser removidos.\n");
+                continue;
+            }
+
+            if (lerNumero("Confirmar remocao? 1=Sim, 2=Nao: ") != 1) {
+                continue;
+            }
+
+            *raiz = removerQuartos(*raiz, numero);
+
+            if (buscarQuartoNumero(*raiz, numero) == NULL) {
+                char descricao[150];
+
+                snprintf(descricao, sizeof(descricao), "Quarto %d removido", numero);
+                salvarHistorico(historico, "Quartos", "Remocao", descricao);
+                printf("Quarto removido.\n");
+            }
+
+        } else if (opcao == 5) {
+            listarQuartosDisponiveis(*raiz);
+
+        } else if (opcao != 0) {
+            printf("Opcao invalida.\n");
+        }
+
+    } while (opcao != 0);
+}
+
+void menuReservas(ListaReservas *reservas, Cliente *clientes, int qtdClientes, Quarto *quartos, int *proximoId, PilhaHistorico *historico) {
+    int opcao;
+
+    do {
+        printf("\n=== RESERVAS ===\n");
+        printf("\n=== RESERVAS ===\n");
+        printf("1 - Criar\n");
+        printf("2 - Buscar por ID\n");
+        printf("3 - Listar\n");
+        printf("4 - Cancelar\n");
+        printf("5 - Check-in\n");
+        printf("6 - Check-out\n");
+        printf("7 - Listar por cliente\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opcao: ");
+
+        if (opcao == 1) {
+            int cliente = lerNumero("ID do cliente: ");
+            int quarto = lerNumero("Numero do quarto: ");
+            char entrada[20];
+            char saida[20];
+            char descricao[150];
+
+            lerTexto("Check-in (dd/mm/aaaa): ", entrada, sizeof(entrada));
+            lerTexto("Check-out previsto (dd/mm/aaaa): ", saida, sizeof(saida));
+
+            if (!validarDatasReserva(entrada, saida)) {
+                printf("Datas invalidas.\n");
+                continue;
+            }
+
+            if (criarReserva(reservas, clientes, qtdClientes, quartos, *proximoId, cliente, quarto, entrada, saida)) {
+                snprintf(descricao, sizeof(descricao), "Reserva %d criada para cliente %d, quarto %d", *proximoId, cliente, quarto);
+
+                salvarHistorico(historico, "Reservas", "Cadastro", descricao);
+
+                (*proximoId)++;
+            }
+
+        } else if (opcao == 2) {
+            NoReserva *r = buscarReservaId(reservas, lerNumero("ID: "));
+
+            if (r != NULL) {
+                imprimirDadosReserva(&r->dados, clientes, qtdClientes);
+
+            } else {
+                printf("Reserva nao encontrada.\n");
+            }
+
+        } else if (opcao == 3) {
+            listarReservas(reservas, clientes, qtdClientes);
+
+        } else if (opcao == 7) {
+            int idCliente = lerNumero("ID do cliente: ");
+            listarReservasCliente(reservas, clientes, qtdClientes, idCliente);
+
+        } else if (opcao >= 4 && opcao <= 6) {
+            int id = lerNumero("ID da reserva: ");
+            int sucesso = 0;
+            const char *acao = opcao == 4 ? "Cancelamento" : opcao == 5 ? "Check-in" : "Check-out";
+
+            if (opcao == 4) {
+                sucesso = cancelarReserva(reservas, id, quartos);
+            }
+
+            if (opcao == 5) {
+                sucesso = realizarCheckIn(reservas, id, quartos);
+            }
+
+            if (opcao == 6) {
+                char data[20];
+
+                lerTexto("Data de check-out (dd/mm/aaaa): ", data, sizeof(data));
+
+                if (strlen(data) == 10) {
+                    sucesso = realizarCheckOut(reservas, id, data, quartos);
+                } else {
+                    printf("Data invalida.\n");
+                }
+            }
+
+            if (sucesso) {
+                char descricao[150];
+
+                snprintf(descricao, sizeof(descricao), "Reserva %d: %s", id, acao);
+
+                salvarHistorico(historico, "Reservas", acao, descricao);
+
+                printf("Operacao realizada.\n");
+            }
+
+        } else if (opcao != 0) {
+            printf("Opcao invalida.\n");
+        }
+    } while (opcao != 0);
+}
+
+void menuEspera(FilaEspera *fila, Cliente *clientes, int qtdClientes, Quarto *quartos, int *proximoId, PilhaHistorico *historico) {
+    int opcao;
+
+    do {
+        printf("\n=== FILA DE ESPERA ===\n");
+        printf("1 - Adicionar\n");
+        printf("2 - Listar\n");
+        printf("3 - Buscar por ID\n");
+        printf("4 - Atender próximo\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opcao: ");
+
+        if (opcao == 1) {
+            int cliente = lerNumero("ID do cliente: ");
+            int quarto = lerNumero("Numero do quarto: ");
+
+            if (buscarClienteId(clientes, qtdClientes, cliente) == -1 || !buscarQuartoNumero(quartos, quarto)) {
+                printf("Cliente ou quarto inexistente.\n"); continue;
+            }
+
+            char entrada[20], saida[20], descricao[150];
+
+            lerTexto("Entrada (dd/mm/aaaa): ", entrada, sizeof(entrada));
+            lerTexto("Saida (dd/mm/aaaa): ", saida, sizeof(saida));
+
+            if (!validarDatasReserva(entrada, saida)) {
+                printf("Datas invalidas.\n"); continue;
+            }
+
+            Espera *nova = criarSolicitacao(*proximoId, cliente, quarto, entrada, saida);
+
+            if (!nova) {
+                printf("Falha ao criar solicitacao.\n"); continue;
+            }
+
+            enfilerar(fila, nova);
+
+            snprintf(descricao, sizeof(descricao), "Solicitacao %d adicionada a fila", *proximoId);
+
+            salvarHistorico(historico, "Espera", "Entrada", descricao);
+
+            (*proximoId)++;
+
+        } else if (opcao == 2) listarFila(fila);
+
+        else if (opcao == 3) {
+
+            Espera *e = buscarSolicitacao(fila, lerNumero("ID da solicitacao: "));
+
+            if (e) imprimirSolicitacao(e);
+
+            else printf("Solicitacao nao encontrada.\n");
+
+        } else if (opcao == 4) {
+            Espera *e = desenfilerar(fila);
+
+            if (!e) printf("Fila vazia.\n");
+
+            else {
+                char descricao[150];
+                snprintf(descricao, sizeof(descricao), "Solicitacao %d retirada da fila", e->IdSolicitacao);
+
+                salvarHistorico(historico, "Espera", "Saida", descricao);
+
+                imprimirSolicitacao(e);
+
+                free(e);
+            }
+        } else if (opcao != 0) printf("Opcao invalida.\n");
+
+    } while (opcao != 0);
+}
+
+void menuHistorico(PilhaHistorico *historico) {
+    int opcao;
+
+    do {
+        printf("\n=== HISTORICO (PILHA) ===\n");
+        printf("1 - Listar operacoes\n");
+        printf("2 - Buscar por ID\n");
+        printf("3 - Remover por ID\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opcao: ");
+
+        if (opcao == 1) {
+            listarHistorico(historico);
+
+        } else if (opcao == 2) {
+            buscarHistorico(historico, lerNumero("ID do registro: "));
+
+        } else if (opcao == 3) {
+            int id = lerNumero("ID do registro a remover: ");
+
+            if (removerHistoricoPorId(historico, id)) {
+                printf("Registro removido com sucesso!\n");
+            } else {
+                printf("Registro nao encontrado.\n");
+            }
+
+        } else if (opcao != 0) {
+            printf("Opcao invalida.\n");
+        }
+
+    } while (opcao != 0);
+}
+
+void submenuAlgoritmosClientes(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente) {
+    int opcao;
+
+    do {
+        printf("========== CLIENTES DE TESTE ==========\n");
+        printf("1 - Gerar clientes automaticamente\n");
+        printf("2 - Listar clientes\n");
+        printf("3 - Embaralhar clientes\n");
+        printf("4 - Excluir todos clientes\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("\nOpção: ");
+
+        switch (opcao) {
+            case 1: {
+                limparTela();
+                int quantidadeDesejada = lerNumero("Digite a quantidade final de clientes desejada: ");
+                gerarClientesTeste(clientes, qtdClientes, capacidadeClientes, proximoIdCliente, quantidadeDesejada);
+            break;    
+            }
+
+            case 2:
+                limparTela();
+
+                if (*qtdClientes == 0) {
+                    printf("Não existem clientes cadastrados.\n");
+                    break;
+                }
+
+                int qtdListagem = lerNumero(
+                    "Digite a quantidade de clientes a ser exibida (0 para todos): "
+                );
+
+                if (qtdListagem < 0) {
+                    printf("Quantidade inválida.\n");
+                    break;
+                }
+
+                listarClientesQuantidade(*clientes, *qtdClientes, qtdListagem);
+
+            break;
+            
+            case 3:
+                void embaralharClientes(Cliente *clientes, int qtdClientes) {
+                    if (clientes == NULL || qtdClientes <= 1) {
+                        return;
+                    }
+
+                    for (int i = qtdClientes - 1; i > 0; i--) {
+                        int indiceAleatorio = rand() % (i + 1);
+
+                        Cliente auxiliar = clientes[i];
+                        clientes[i] = clientes[indiceAleatorio];
+                        clientes[indiceAleatorio] = auxiliar;
+                    }
+                }
+            break;
+
+            case 4:
+                int opcaoExclusao;
+
+                do {
+                    printf("Você confirma a exclusão? Essa é uma opração irreevesível!\n");
+                    printf("1 - Sim\n");
+                    printf("2 - Não\n");
+                    
+                    opcaoExclusao = lerNumero("Opção: ");
+
+                    switch (opcaoExclusao) {
+                        case 1:
+                            //Função para excluir todos clientes
+                        break;
+
+                        case 2:
+                            printf("Operação cancelada. Voltando ao menu anterior...\n");
+                        break;
+
+                        default:
+                            printf("Opcao inválida. Tente novamente.\n");
+                        break;    
+
+                    }
+
+                } while (opcaoExclusao != 2);
+
+            break;
+
+            case 0:
+                printf("Voltando ao menu anterior...\n");
+            break;
+
+            default:
+                printf("Opcao inválida. Tente novamente.\n");
+            break;
+        }
+    } while (opcao != 0);
+    
+}
+
+void submenuAlgoritmosTestesIndividuais(Cliente *clientes, int qtdClientes) {
+    int opcao;
+
+    do {
+        printf("========== TESTES INDIVIDUAIS ==========\n");
+        printf("1 - Bubble Sort\n");
+        printf("2 - Insertion Sort\n");
+        printf("3 - Selection Sort\n");
+        printf("4 - Merge Sort\n");
+        printf("5 - Quick Sort\n");
+        printf("6 - Heap Sort\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("\nOpção: ");
+
+        switch (opcao) {
+            case 1:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 2:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 3:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 4:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 5:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 6:
+                limparTela();
+                //Executar algoritimo
+            break;
+
+            case 0:
+                limparTela();
+                printf("Voltando ao menu inicial...\n");
+            break;
+
+            default:
+                printf("Opcao inválida. Tente novamente.\n");
+            break;
+        }
+    } while (opcao != 0);
+}
+
+void submenuAlgoritmosTestesCompletos(Cliente *clientes, int qtdClientes) {
+    printf("Submenu Algoritmos Testes Completos");
+}
+
+void menuAlgoritmos(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente){
+    int opcao;
+
+    do {
+        printf("========== ALGORITMOS DE ORDENAÇÃO ==========\n");
+        printf("1 - Gerenciar clientes de teste\n");
+        printf("2 - Executar testes individuais\n");
+        printf("3 - Executar testes completos\n");
+        printf("0 - Voltar\n");
+
+        opcao = lerNumero("Opção: ");
+
+        switch(opcao) {
+            case 1:
+                limparTela();
+                submenuAlgoritmosClientes(clientes, qtdClientes, capacidadeClientes, proximoIdCliente);
+            break;
+
+            case 2:
+                limparTela();
+                submenuAlgoritmosTestesIndividuais();
+            break;
+
+            case 3:
+                limparTela();
+                submenuAlgoritmosTestesCompletos();
+            break;
+
+            case 0:
+                limparTela();
+                printf("Voltando ao menu inicial...\n");
+            break;
+
+            default:
+                printf("Opcao inválida. Tente novamente.\n");
+            break;
+
+        }
+    } while(opcao != 0);
+}

@@ -123,12 +123,10 @@ void imprimirDadosCliente(Cliente *cliente) {
     }
 }
 
-int inserirCliente(Cliente *listaClientes, int *qtdClientes, int idCliente, char nome[], char cpf[],
-                   char telefone[]) {
+int inserirCliente(Cliente *listaClientes, int *qtdClientes, int idCliente, char nome[], char cpf[], char telefone[]) {
     Cliente novoCliente;
 
-    if (listaClientes == NULL || qtdClientes == NULL || nome == NULL || cpf == NULL ||
-        telefone == NULL || *qtdClientes < 0) {
+    if (listaClientes == NULL || qtdClientes == NULL || nome == NULL || cpf == NULL || telefone == NULL || *qtdClientes < 0) {
         return 0;
     }
 
@@ -262,15 +260,36 @@ void listarClientes(Cliente *listaClientes, int qtdClientes) {
     }
 }
 
-int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClientes,
-                       int quantidadeDesejada) {
+void listarClientesQuantidade(Cliente *clientes, int qtdClientes, int limite) {
+
+    if (clientes == NULL || qtdClientes <= 0 || limite < 0) {
+        printf("Não existem clientes para listar ou os parâmetros são inválidos.\n");
+        return;
+    }
+
+    int quantidadeExibir = limite;
+
+    if (limite == 0 || limite > qtdClientes) {
+        quantidadeExibir = qtdClientes;
+    }
+
+    for (int i = 0; i < quantidadeExibir; i++) {
+
+        imprimirDadosCliente(&clientes[i]);
+
+        printf("\n-------------------------------------\n\n");
+    }
+
+    printf("\nExibindo %d de %d clientes.\n", quantidadeExibir, qtdClientes);
+}
+
+int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClientes, int *proximoIdCliente, int quantidadeDesejada) {
 
     if (clientes == NULL || qtdClientes == NULL || capacidadeClientes == NULL ||
         (*clientes == NULL && *capacidadeClientes > 0) || *qtdClientes < 0 ||
         *capacidadeClientes < *qtdClientes || quantidadeDesejada <= *qtdClientes) {
 
-        printf("ERRO! A quantidade de clientes a ser gerada precisa ser maior que a quantidade "
-               "atual.");
+        printf("ERRO! A quantidade de clientes a ser gerada precisa ser maior que a quantidade atual.");
         return 0;
     }
 
@@ -309,7 +328,7 @@ int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClie
 
         Cliente novoCliente;
 
-        novoCliente.id = *qtdClientes + i + 1;
+        novoCliente.id = *proximoIdCliente;
 
         snprintf(novoCliente.nome, sizeof(novoCliente.nome), "Cliente %d", novoCliente.id);
 
@@ -318,9 +337,10 @@ int gerarClientesTeste(Cliente **clientes, int *qtdClientes, int *capacidadeClie
         strcpy(novoCliente.telefone, "00000000000");
 
         (*clientes)[*qtdClientes + i] = novoCliente;
-    }
 
-    *qtdClientes = quantidadeDesejada;
+        (*qtdClientes)++;
+        (*proximoIdCliente)++;
+    }
 
     return 1;
 }

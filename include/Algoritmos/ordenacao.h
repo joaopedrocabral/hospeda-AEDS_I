@@ -1,0 +1,1 @@
+void embaralharClientes(Cliente *clientes, int qtdClientes);
