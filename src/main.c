@@ -101,13 +101,13 @@ int main(void) {
     
     do {
         printf("\n========================================\n");
-        printf("       HOSPEDA - SISTEMA DE HOTEL\n");
+        printf("          HOSPEDA - SISTEMA DE HOTEL\n");
         printf("========================================\n");
         printf("\n1 - Gerenciar clientes\n");
         printf("2 - Gerenciar quartos\n");
         printf("3 - Gerenciar histórico\n");
         printf("4 - Gerenciar reservas\n");
-        printf("5 - Algoritimos de ordenação\n");
+        printf("5 - Algoritmos de ordenação\n");
         printf("0 - Encerrar programa\n");
 
         opcao = lerNumero("\nEscolha uma opção: ");
@@ -116,40 +116,35 @@ int main(void) {
             break;
         }
 
+        limparTela();
+
         switch (opcao) {
             case 1:
-                limparTela();
                 menuClientes(&clientes, &qtdClientes, &capacidadeClientes, &proximoIdCliente, &historico);
                 break;
 
             case 2:
-                limparTela();
                 menuQuartos(&quartos, &historico);
                 break;
 
             case 3:
-                limparTela();
                 menuHistorico(&historico);
                 break;
 
             case 4:
-                limparTela();
                 menuReservas(&reservas, clientes, qtdClientes, quartos, &proximoIdReserva, &historico);
                 break;
 
             case 5:
-                limparTela();
                 menuAlgoritmos(&clientes, &qtdClientes, &capacidadeClientes, &proximoIdCliente);
                 break;
 
             case 0:
-                limparTela();
                 printf("Programa encerrado. Obrigado por utilizar o Hospeda!\n");
                 break;  
 
             default:
-                limparTela();
-                printf("Opcao invalida. Tente novamente.\n");
+                printf("Opção inválida. Tente novamente.\n");
                 break;
         }
     } while (opcao != 0 && !entradaFinalizada());
